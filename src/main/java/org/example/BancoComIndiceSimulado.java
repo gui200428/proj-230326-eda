@@ -1,0 +1,85 @@
+package org.example;
+
+import java.util.HashMap;
+import java.util.Map;
+
+public class BancoComIndiceSimulado {
+    // Tabela => cliente tem id
+    private Map<Integer, Cliente> tabela;
+
+    // Raiz do indice
+    private NoIndice raiz;
+
+    public BancoComIndiceSimulado(){
+        tabela = new HashMap<>();
+        // chamar aqui alguns metodos
+        carregarTabela();
+        montarIndice();
+    }
+
+    private void carregarTabela(){
+        tabela.put(101, new Cliente(101, "Ana", "Araraquara"));
+        tabela.put(205, new Cliente(205, "Bruno", "Matao"));
+        tabela.put(310, new Cliente(310, "Miguel", "Rio preto"));
+        tabela.put(450, new Cliente(450, "Diego", "São carlos"));
+        tabela.put(520, new Cliente(520, "Ronald", "Tabacity"));
+        tabela.put(610, new Cliente(610, "Guilherme", "Franca"));
+    }
+
+    private void montarIndice(){
+        // nao ramificacao
+        raiz = new NoIndice(false);
+        raiz.chaves.add(310);
+        raiz.chaves.add(520);
+
+        NoIndice folha1 = new NoIndice(true);
+        folha1.chaves.add(101);
+        folha1.chaves.add(205);
+
+        NoIndice folha2 = new NoIndice(true);
+        folha2.chaves.add(310);
+        folha2.chaves.add(450);
+
+        NoIndice folha3 = new NoIndice(true);
+        folha3.chaves.add(520);
+        folha3.chaves.add(610);
+
+        raiz.filhos.add(folha1);
+        raiz.filhos.add(folha2);
+        raiz.filhos.add(folha3);
+    }
+    public Cliente buscaClientePorId(int idBuscado){
+        System.out.println("Iniciando a busca pelo cliente Id: " + idBuscado + "...");
+        boolean encontrado = buscarNoIndice(raiz, idBuscado);
+
+        if(encontrado){
+            System.out.println("ID encontrado no indice. Buscando registro na tabela...");
+            return tabela.get(idBuscado);
+        } else {
+            System.out.println("Id nao encontrado no indice.");
+            return null;
+        }
+    }
+
+    private boolean buscarNoIndice(NoIndice no, int valor) {
+        System.out.println("Visitando nó indice: " +  no.chaves);
+        int i = 0;
+
+        while (i < no.chaves.size() && valor > no.chaves.get(i)){
+            i++;
+        }
+        if(no.folha){
+            if(no.chaves.contains(valor)){
+                System.out.println("ID: " + valor + " encontrado na folha " + no.chaves);
+                return true;
+            } else {
+                System.out.println("Cheguei na folha " + no.chaves + " e não encontrei o ID");
+                return false;
+            }
+        }
+
+        System.out.println("Descendo para o filho " + i + "... ");
+        // Metodo recursivo, chama ele mesmo.
+        return buscarNoIndice(no.filhos.get(i), valor);
+    }
+}
